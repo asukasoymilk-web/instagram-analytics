@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instagram管理アプリ - Anastasia Miaray</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', -apple-system, sans-serif;
+            background: #f9f7f5;
+        }
+        
+        .app-container {
+            display: flex;
+            height: 100vh;
+            background: #f9f7f5;
+        }
+        
+        .sidebar {
+            width: 80px;
+            background: white;
+            border-right: 1px solid #e8e0d8;
+            padding: 20px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .sidebar-brand {
+            padding: 0 10px 20px;
+            border-bottom: 1px solid #e8e0d8;
+            margin-bottom: 20px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .brand-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #e94b8b;
+        }
+        
+        .nav-menu {
+            list-style: none;
+            width: 100%;
+        }
+        
+        .nav-item {
+            padding: 15px 10px;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+            color: #666;
+            font-size: 11px;
+            font-weight: 500;
+            text-align: center;
+            width: 100%;
+        }
+        
+        .nav-item:hover {
+            background: #f9f7f5;
+            color: #333;
+        }
+        
+        .nav-item.active {
+            background: #fff5f8;
+            border-left-color: #e94b8b;
+            color: #e94b8b;
+            font-weight: 600;
+        }
+        
+        .nav-icon {
+            display: block;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .main-content {
+            margin-left: 80px;
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+        
+        .page {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: none;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        .header {
+            margin-bottom: 40px;
+            border-bottom: 1px solid #e8e0d8;
+            padding-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            font-weight: 300;
+            letter-spacing: 2px;
+            color: #2a2a2a;
+            margin-bottom: 8px;
+            font-family: 'Georgia', serif;
+        }
+        
+        .header-meta {
+            font-size: 13px;
+            color: #999;
+            letter-spacing: 0.5px;
+        }
+        
+        .section {
+            margin-bottom: 50px;
+        }
+        
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .section-number {
+            color: #e94b8b;
+            font-weight: 700;
+            font-size: 16px;
+        }
+        
+        .upload-section {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 40px;
+        }
+        
+        .upload-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .upload-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .file-input-wrapper input[type="file"] {
+            display: none;
+        }
+        
+        .file-input-label {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #e94b8b;
+            color: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        
+        .file-input-label:hover {
+            background: #d63a7a;
+        }
+        
+        .button {
+            padding: 12px 24px;
+            background: #f0f0f0;
+            color: #333;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .button:hover {
+            background: #e8e8e8;
+        }
+        
+        .button.secondary {
+            background: white;
+            border: 1px solid #e8e0d8;
+        }
+        
+        .error-message {
+            color: #d32f2f;
+            font-size: 13px;
+            margin-top: 10px;
+            padding: 10px;
+            background: #ffebee;
+            border-radius: 4px;
+        }
+        
+        .success-message {
+            color: #388e3c;
+            font-size: 13px;
+            margin-top: 10px;
+            padding: 10px;
+            background: #e8f5e9;
+            border-radius: 4px;
+        }
+        
+        .kpi-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .kpi-card {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            border-top: 4px solid #e94b8b;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .kpi-label {
+            font-size: 12px;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+        
+        .kpi-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+            line-height: 1;
+        }
+        
+        .kpi-unit {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+        
+        .table-container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        
+        thead {
+            background: #f9f7f5;
+        }
+        
+        th {
+            padding: 12px 10px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 1px solid #e8e0d8;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        td {
+            padding: 14px 10px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #555;
+        }
+        
+        tr:hover {
+            background: #faf8f6;
+        }
+        
+        .post-type-badge {
+            background: #f0f0f0;
+            color: #666;
+            padding: 4px 10px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        .calendar {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e8e0d8;
+        }
+        
+        .calendar-nav {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .calendar-nav button {
+            padding: 8px 16px;
+            border: 1px solid #e8e0d8;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .calendar-nav button:hover {
+            background: #f9f7f5;
+        }
+        
+        .weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .weekday-header {
+            text-align: center;
+            font-weight: 600;
+            font-size: 12px;
+            color: #999;
+            padding: 10px;
+            text-transform: uppercase;
+        }
+        
+        .days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+        
+        .day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #f0f0f0;
+            border-radius: 6px;
+            font-size: 12px;
+            background: #fafafa;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        
+        .day:hover {
+            border-color: #e94b8b;
+            background: #fff5f8;
+        }
+        
+        .day.has-post {
+            background: linear-gradient(135deg, #fff5f8 0%, #fff0f5 100%);
+            border-color: #e94b8b;
+            font-weight: 600;
+            color: #e94b8b;
+        }
+        
+        .day.other-month {
+            color: #ccc;
+            background: #f9f7f5;
+        }
+        
+        .post-count {
+            font-size: 10px;
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            background: #e94b8b;
+            color: white;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+        
+        .empty-state {
+            background: white;
+            padding: 60px 30px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .empty-state h3 {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .empty-state p {
+            font-size: 13px;
+            color: #999;
+        }
+        
+        @media (max-width: 768px) {
+            .app-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid #e8e0d8;
+                position: static;
+                padding: 12px 0;
+                flex-direction: row;
+                justify-content: space-around;
+                align-items: center;
+            }
+            
+            .sidebar-brand {
+                border-bottom: none;
+                margin-bottom: 0;
+                padding: 0 10px;
+            }
+            
+            .nav-menu {
+                display: flex;
+                flex: 1;
+                gap: 5px;
+                justify-content: space-around;
+            }
+            
+            .nav-item {
+                padding: 8px 10px;
+                border-left: none;
+                border-bottom: 3px solid transparent;
+                flex: 1;
+                font-size: 9px;
+            }
+            
+            .nav-item.active {
+                border-left: none;
+                border-bottom-color: #e94b8b;
+            }
+            
+            .nav-icon {
+                font-size: 16px;
+                margin-bottom: 2px;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 20px 15px;
+            }
+            
+            .kpi-container {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .header h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-title">📊</div>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item active" onclick="switchPage('upload')">
+                    <span class="nav-icon">📤</span>
+                    <span>アップロード</span>
+                </li>
+                <li class="nav-item" onclick="switchPage('dashboard')">
+                    <span class="nav-icon">📈</span>
+                    <span>ダッシュボード</span>
+                </li>
+                <li class="nav-item" onclick="switchPage('calendar')">
+                    <span class="nav-icon">📅</span>
+                    <span>カレンダー</span>
+                </li>
+                <li class="nav-item" onclick="switchPage('weekly')">
+                    <span class="nav-icon">📋</span>
+                    <span>週次</span>
+                </li>
+                <li class="nav-item" onclick="switchPage('monthly')">
+                    <span class="nav-icon">📊</span>
+                    <span>月刊</span>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Upload Page -->
+            <div id="upload" class="page active">
+                <div class="header">
+                    <h1>データアップロード</h1>
+                    <div class="header-meta">投稿データを管理できます</div>
+                </div>
+
+                <div class="upload-section">
+                    <div class="upload-title">📊 投稿データをアップロード</div>
+                    <div class="upload-controls">
+                        <div class="file-input-wrapper">
+                            <input type="file" id="csv-input" accept=".csv,.xlsx,.xls" onchange="handleCSVUpload(event)">
+                            <label for="csv-input" class="file-input-label">📁 CSVまたはExcelを選択</label>
+                        </div>
+                        <button class="button secondary" onclick="downloadTemplate()">📥 テンプレート</button>
+                        <span style="font-size: 12px; color: #999;">(CSV・Excelの両形式対応)</span>
+                    </div>
+                    <div id="csv-error" class="error-message" style="display: none;"></div>
+                    <div id="csv-success" class="success-message" style="display: none;"></div>
+                </div>
+
+                <div id="upload-table-section" class="section" style="display: none;">
+                    <div class="section-title">
+                        <span class="section-number">登録済み投稿</span>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>投稿日</th>
+                                    <th>タイプ</th>
+                                    <th>内容</th>
+                                    <th>リーチ</th>
+                                    <th>エンゲージメント</th>
+                                    <th>ER%</th>
+                                </tr>
+                            </thead>
+                            <tbody id="upload-table-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Page -->
+            <div id="dashboard" class="page">
+                <div class="header">
+                    <h1>ダッシュボード</h1>
+                    <div class="header-meta">全体パフォーマンス分析</div>
+                </div>
+
+                <div id="dashboard-content"></div>
+            </div>
+
+            <!-- Calendar Page -->
+            <div id="calendar" class="page">
+                <div class="header">
+                    <h1>投稿カレンダー</h1>
+                    <div class="header-meta">月別投稿一覧</div>
+                </div>
+
+                <div id="calendar-content"></div>
+            </div>
+
+            <!-- Weekly Page -->
+            <div id="weekly" class="page">
+                <div class="header">
+                    <h1>週次レポート</h1>
+                    <div class="header-meta">週単位のパフォーマンス分析</div>
+                </div>
+
+                <div id="weekly-content"></div>
+            </div>
+
+            <!-- Monthly Page -->
+            <div id="monthly" class="page">
+                <div class="header">
+                    <h1>月刊レポート</h1>
+                    <div class="header-meta">月単位の詳細パフォーマンス分析</div>
+                </div>
+
+                <div id="monthly-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let posts = [];
+
+        // ローカルストレージからデータを読み込む
+        window.addEventListener('load', () => {
+            const saved = localStorage.getItem('instagramPosts');
+            if (saved) {
+                try {
+                    posts = JSON.parse(saved);
+                    renderUploadTable();
+                } catch (e) {
+                    console.error('Failed to load saved posts:', e);
+                }
+            }
+        });
+
+        function switchPage(pageName) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageName).classList.add('active');
+            
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            event.target.closest('.nav-item').classList.add('active');
+
+            if (pageName === 'dashboard') renderDashboard();
+            if (pageName === 'calendar') renderCalendar();
+            if (pageName === 'weekly') renderWeekly();
+            if (pageName === 'monthly') renderMonthly();
+        }
+
+        function handleCSVUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const text = e.target.result;
+                    const lines = text.split('\n').map(l => l.trim()).filter(l => l);
+                    
+                    if (lines.length < 2) {
+                        showError('データが不足しています');
+                        return;
+                    }
+
+                    const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+                    const newPosts = [];
+
+                    for (let i = 1; i < lines.length; i++) {
+                        const values = lines[i].split(',').map(v => v.trim());
+                        
+                        const dateIdx = headers.findIndex(h => h.includes('投稿時間') || h.includes('date'));
+                        const typeIdx = headers.findIndex(h => h.includes('タイプ') || h.includes('type'));
+                        const contentIdx = headers.findIndex(h => h.includes('内容') || h.includes('content'));
+                        const likesIdx = headers.findIndex(h => h.includes('いいね') && !h.includes('偏差'));
+                        const commentsIdx = headers.findIndex(h => h.includes('コメント'));
+                        const engRateIdx = headers.findIndex(h => h.includes('エンゲージメント率'));
+                        const followersIdx = headers.findIndex(h => h.includes('フォロワー'));
+
+                        if (dateIdx === -1 || typeIdx === -1) continue;
+
+                        let dateStr = values[dateIdx] || '';
+                        if (dateStr.includes('/')) {
+                            const parts = dateStr.split(' ')[0].split('/');
+                            dateStr = `${parts[0]}-${parts[1]}-${parts[2]}`;
+                        }
+
+                        const post = {
+                            id: Date.now() + i,
+                            date: dateStr,
+                            type: values[typeIdx] || 'その他',
+                            content: values[contentIdx] || '(内容なし)',
+                            likes: parseInt(values[likesIdx]) || 0,
+                            comments: parseInt(values[commentsIdx]) || 0,
+                            reach: parseInt(values[followersIdx]) || 0,
+                            engagementRate: parseFloat(values[engRateIdx]?.replace('%', '')) || 0
+                        };
+
+                        post.engagements = post.likes + post.comments;
+                        newPosts.push(post);
+                    }
+
+                    if (newPosts.length === 0) {
+                        showError('有効なデータが見つかりませんでした');
+                        return;
+                    }
+
+                    posts = newPosts;
+                    localStorage.setItem('instagramPosts', JSON.stringify(posts));
+                    
+                    document.getElementById('csv-error').style.display = 'none';
+                    document.getElementById('csv-success').style.display = 'block';
+                    document.getElementById('csv-success').textContent = `✓ ${posts.length}件の投稿データが登録されています`;
+                    
+                    renderUploadTable();
+                } catch (error) {
+                    showError('ファイルの読み込みエラー: ' + error.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function showError(msg) {
+            document.getElementById('csv-error').style.display = 'block';
+            document.getElementById('csv-error').textContent = msg;
+        }
+
+        function downloadTemplate() {
+            const template = `投稿時間,詳細URL,タイプ,内容,フィルター,画像URL,フォロワー数,いいね数,コメント数,動画再生回数,エンゲージメント率,いいね偏差値(β)
+2026/06/24 21:00:13,https://www.instagram.com/reel/example1/,リール,眉メイク迷子さん必見,-,https://example.com/image1.jpg,6306,6,0,1061,0.1%,37.6
+2026/06/22 21:24:42,https://www.instagram.com/p/example2/,カルーセル,男性のための眉メイク,-,https://example.com/image2.jpg,6302,9,0,-,0.14%,40.3`;
+            
+            const element = document.createElement('a');
+            element.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(template);
+            element.download = 'instagram_posts_template.csv';
+            element.click();
+        }
+
+        function renderUploadTable() {
+            if (posts.length === 0) {
+                document.getElementById('upload-table-section').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('upload-table-section').style.display = 'block';
+            const tbody = document.getElementById('upload-table-body');
+            tbody.innerHTML = posts.map(post => `
+                <tr>
+                    <td>${post.date}</td>
+                    <td><span class="post-type-badge">${post.type}</span></td>
+                    <td style="max-width: 250px; overflow: hidden; text-overflow: ellipsis;">${post.content}</td>
+                    <td>${post.reach.toLocaleString()}</td>
+                    <td>${post.engagements}</td>
+                    <td><strong>${post.engagementRate}%</strong></td>
+                </tr>
+            `).join('');
+        }
+
+        function renderDashboard() {
+            if (posts.length === 0) {
+                document.getElementById('dashboard-content').innerHTML = '<div class="empty-state"><h3>📈 まずはデータをアップロードしてください</h3><p>投稿データをアップロードすると、ダッシュボードが表示されます。</p></div>';
+                return;
+            }
+
+            const totalReach = posts.reduce((s, p) => s + (p.reach || 0), 0);
+            const totalEngagements = posts.reduce((s, p) => s + (p.engagements || 0), 0);
+            const totalLikes = posts.reduce((s, p) => s + p.likes, 0);
+            const totalComments = posts.reduce((s, p) => s + p.comments, 0);
+            const avgER = totalReach > 0 ? (totalEngagements / totalReach * 100).toFixed(2) : 0;
+
+            let html = `
+                <div class="section">
+                    <div class="section-title"><span class="section-number">01.</span> KPI サマリー</div>
+                    <div class="kpi-container">
+                        <div class="kpi-card">
+                            <div class="kpi-label">総リーチ</div>
+                            <div class="kpi-value">${totalReach.toLocaleString()}</div>
+                            <div class="kpi-unit">${posts.length}件の投稿</div>
+                        </div>
+                        <div class="kpi-card" style="border-top-color: #a55ba4;">
+                            <div class="kpi-label">総エンゲージメント</div>
+                            <div class="kpi-value">${totalEngagements.toLocaleString()}</div>
+                            <div class="kpi-unit">いいね＋コメント</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-label">エンゲージメント率</div>
+                            <div class="kpi-value">${avgER}%</div>
+                            <div class="kpi-unit">平均</div>
+                        </div>
+                        <div class="kpi-card" style="border-top-color: #a55ba4;">
+                            <div class="kpi-label">総いいね数</div>
+                            <div class="kpi-value">${totalLikes.toLocaleString()}</div>
+                            <div class="kpi-unit">コメント ${totalComments}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title"><span class="section-number">02.</span> 投稿別パフォーマンス</div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>投稿日</th>
+                                    <th>タイプ</th>
+                                    <th>いいね</th>
+                                    <th>コメント</th>
+                                    <th>ER%</th>
+                                    <th>内容</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${posts.map(p => `
+                                    <tr>
+                                        <td>${p.date}</td>
+                                        <td><span class="post-type-badge">${p.type}</span></td>
+                                        <td>${p.likes}</td>
+                                        <td>${p.comments}</td>
+                                        <td><strong>${p.engagementRate}%</strong></td>
+                                        <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis;">${p.content.substring(0, 30)}...</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('dashboard-content').innerHTML = html;
+        }
+
+        function renderCalendar() {
+            if (posts.length === 0) {
+                document.getElementById('calendar-content').innerHTML = '<div class="empty-state"><h3>データがありません</h3></div>';
+                return;
+            }
+
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const firstDay = new Date(year, month, 1).getDay();
+
+            const postsByDate = {};
+            posts.forEach(post => {
+                if (!postsByDate[post.date]) postsByDate[post.date] = 0;
+                postsByDate[post.date]++;
+            });
+
+            let days = '';
+            for (let i = 0; i < firstDay; i++) days += '<div class="day other-month"></div>';
+            for (let i = 1; i <= daysInMonth; i++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+                const count = postsByDate[dateStr] || 0;
+                days += `<div class="day ${count > 0 ? 'has-post' : ''}">${i}${count > 0 ? `<div class="post-count">${count}</div>` : ''}</div>`;
+            }
+
+            const monthName = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'][month];
+
+            document.getElementById('calendar-content').innerHTML = `
+                <div class="calendar">
+                    <div class="calendar-header">
+                        <h2 style="font-size: 18px; font-weight: 600;">${year}年 ${monthName}</h2>
+                    </div>
+                    <div class="weekdays">
+                        ${['日', '月', '火', '水', '木', '金', '土'].map(d => `<div class="weekday-header">${d}</div>`).join('')}
+                    </div>
+                    <div class="days">${days}</div>
+                </div>
+            `;
+        }
+
+        function renderWeekly() {
+            if (posts.length === 0) {
+                document.getElementById('weekly-content').innerHTML = '<div class="empty-state"><h3>データがありません</h3></div>';
+                return;
+            }
+
+            const weeks = {};
+            posts.forEach(post => {
+                const date = new Date(post.date);
+                const weekNum = Math.ceil(date.getDate() / 7);
+                const weekKey = `Week ${weekNum}`;
+                
+                if (!weeks[weekKey]) {
+                    weeks[weekKey] = { posts: [], totalEngagements: 0, totalReach: 0 };
+                }
+                
+                weeks[weekKey].posts.push(post);
+                weeks[weekKey].totalEngagements += post.engagements;
+                weeks[weekKey].totalReach += post.reach;
+            });
+
+            let html = '';
+            Object.entries(weeks).forEach(([weekName, weekData]) => {
+                const avgER = weekData.totalReach > 0 ? (weekData.totalEngagements / weekData.totalReach * 100).toFixed(2) : 0;
+                
+                html += `
+                    <div class="section">
+                        <div class="section-title"><span class="section-number">${weekName}</span> (${weekData.posts.length}件の投稿)</div>
+                        <div class="kpi-container">
+                            <div class="kpi-card">
+                                <div class="kpi-label">週間リーチ</div>
+                                <div class="kpi-value">${weekData.totalReach.toLocaleString()}</div>
+                            </div>
+                            <div class="kpi-card" style="border-top-color: #a55ba4;">
+                                <div class="kpi-label">週間エンゲージメント</div>
+                                <div class="kpi-value">${weekData.totalEngagements}</div>
+                            </div>
+                            <div class="kpi-card">
+                                <div class="kpi-label">週間ER</div>
+                                <div class="kpi-value">${avgER}%</div>
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>日付</th>
+                                        <th>タイプ</th>
+                                        <th>内容</th>
+                                        <th>リーチ</th>
+                                        <th>ER%</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${weekData.posts.map(p => `
+                                        <tr>
+                                            <td>${p.date}</td>
+                                            <td><span class="post-type-badge">${p.type}</span></td>
+                                            <td>${p.content.substring(0, 30)}...</td>
+                                            <td>${p.reach.toLocaleString()}</td>
+                                            <td><strong>${p.engagementRate}%</strong></td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('weekly-content').innerHTML = html;
+        }
+
+        function renderMonthly() {
+            if (posts.length === 0) {
+                document.getElementById('monthly-content').innerHTML = '<div class="empty-state"><h3>データがありません</h3></div>';
+                return;
+            }
+
+            const months = {};
+            posts.forEach(post => {
+                const [year, month] = post.date.split('-');
+                const monthKey = `${year}年${parseInt(month)}月`;
+                
+                if (!months[monthKey]) {
+                    months[monthKey] = { posts: [], totalReach: 0, totalEngagements: 0, totalLikes: 0, totalComments: 0 };
+                }
+                
+                months[monthKey].posts.push(post);
+                months[monthKey].totalReach += post.reach;
+                months[monthKey].totalEngagements += post.engagements;
+                months[monthKey].totalLikes += post.likes;
+                months[monthKey].totalComments += post.comments;
+            });
+
+            let html = '';
+            Object.entries(months).forEach(([monthName, monthData]) => {
+                const avgER = monthData.totalReach > 0 ? (monthData.totalEngagements / monthData.totalReach * 100).toFixed(2) : 0;
+                const avgReach = Math.round(monthData.totalReach / monthData.posts.length);
+                
+                html += `
+                    <div class="section">
+                        <div class="section-title"><span class="section-number">${monthName}</span> (${monthData.posts.length}件の投稿)</div>
+                        <div class="kpi-container">
+                            <div class="kpi-card">
+                                <div class="kpi-label">月間リーチ</div>
+                                <div class="kpi-value">${monthData.totalReach.toLocaleString()}</div>
+                                <div class="kpi-unit">平均 ${avgReach.toLocaleString()}/投稿</div>
+                            </div>
+                            <div class="kpi-card" style="border-top-color: #a55ba4;">
+                                <div class="kpi-label">月間エンゲージメント</div>
+                                <div class="kpi-value">${monthData.totalEngagements}</div>
+                                <div class="kpi-unit">いいね ${monthData.totalLikes}</div>
+                            </div>
+                            <div class="kpi-card">
+                                <div class="kpi-label">月間ER</div>
+                                <div class="kpi-value">${avgER}%</div>
+                                <div class="kpi-unit">コメント ${monthData.totalComments}</div>
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>日付</th>
+                                        <th>タイプ</th>
+                                        <th>リーチ</th>
+                                        <th>いいね</th>
+                                        <th>コメント</th>
+                                        <th>ER%</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${monthData.posts.map(p => `
+                                        <tr>
+                                            <td>${p.date}</td>
+                                            <td><span class="post-type-badge">${p.type}</span></td>
+                                            <td>${p.reach.toLocaleString()}</td>
+                                            <td>${p.likes}</td>
+                                            <td>${p.comments}</td>
+                                            <td><strong>${p.engagementRate}%</strong></td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('monthly-content').innerHTML = html;
+        }
+    </script>
+</body>
+</html>
